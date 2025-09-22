@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Vehicle Counts Live</title>
+    <style>
+        table { border-collapse: collapse; width: 80%; margin: auto; }
+        th, td { border: 1px solid black; padding: 8px; text-align: center; }
+        th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+    <h1 style="text-align:center;">Live Vehicle Counts</h1>
+    <table id="vehicle-table">
+        <thead>
+            <tr>
+                <th>Track ID</th>
+                <th>Class</th>
+                <th>Confidence</th>
+                <th>Timestamp</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Records will be inserted here -->
+        </tbody>
+    </table>
+
+    <script>
+        async function fetchData() {
+            try {
+                const response = await fetch('/data');
+                const records = await response.json();
+
+                const tbody = document.querySelector('#vehicle-table tbody');
+                tbody.innerHTML = ''; // Clear old rows
+
+                for (const rec of records) {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${rec.track_id}</td>
+                        <td>${rec.class_name}</td>
+                        <td>${rec.confidence}</td>
+                        <td>${rec.timestamp}</td>
+                    `;
+                    tbody.appendChild(row);
+                }
+            } catch (err) {
+                console.error('Error fetching data:', err);
+            }
+        }
+
+        // Fetch data immediately and then every 1 second
+        fetchData();
+        setInterval(fetchData, 1000);
+    </script>
+</body>
+</html>
